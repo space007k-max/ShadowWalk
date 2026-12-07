@@ -1,0 +1,84 @@
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+public class LightSource : MonoBehaviour
+{
+    [SerializeField] private float radius = 5f;
+    [SerializeField, Range(10f, 180f)] private float angle = 60f;
+    [SerializeField] private LayerMask obstacleMask;
+    [SerializeField] private bool lethal = false;
+    [SerializeField] private float damagePerSecond = 0.4f;
+    [SerializeField] private Color normalColor = Color.white;
+
+    private Transform player;
+    private ShadowMeter meter;
+
+    private void Start()
+    {
+        GameObject playerObject = GameObject.FindWithTag("Player");
+        if (playerObject != null)
+        {
+            player = playerObject.transform;
+            meter = playerObject.GetComponent<ShadowMeter>();
+        }
+        else Debug.LogWarning("LightSource: игрок с тегом Player не найден");
+
+        ApplyLightSettings();
+    }
+
+    private void OnValidate()
+    {
+        ApplyLightSettings();
+    }
+
+    private void ApplyLightSettings()
+    {
+        Light2D light2D = GetComponent<Light2D>();
+        if (light2D == null) return;
+
+        light2D.pointLightOuterRadius = radius;
+        light2D.pointLightOuterAngle = angle;
+        light2D.pointLightInnerAngle = angle * 0.5f;
+        light2D.color = lethal ? Color.red : normalColor;
+    }
+
+    public bool CanSeePlayer()
+    {
+        if (player == null) return false;
+
+        Vector2 toPlayer = player.position - transform.position;
+        float distance = toPlayer.magnitude;
+
+        if (distance > radius) return false;
+
+        float angleToPlayer = Vector2.Angle(transform.up, toPlayer);
+        if (angleToPlayer > angle / 2f) return false;
+
+        RaycastHit2D hit = Physics2D.Raycast(
+            transform.position, toPlayer.normalized, distance, obstacleMask);
+        return hit.collider == null;
+    }
+
+    private void Update()
+    {
+        if (player == null) return;
+
+        bool lit = CanSeePlayer();
+        Debug.DrawLine(transform.position, player.position,
+                       lit ? Color.red : Color.green);
+
+        if (!lit || meter == null) return;
+
+        if (lethal) meter.Die();
+        else meter.AddExposure(damagePerSecond * Time.deltaTime);
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+        Vector3 edgeA = Quaternion.Euler(0, 0, angle / 2f) * transform.up * radius;
+        Vector3 edgeB = Quaternion.Euler(0, 0, -angle / 2f) * transform.up * radius;
+        Gizmos.DrawLine(transform.position, transform.position + edgeA);
+        Gizmos.DrawLine(transform.position, transform.position + edgeB);
+    }
+}
