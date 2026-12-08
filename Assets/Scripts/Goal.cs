@@ -9,7 +9,11 @@ public class Goal : MonoBehaviour
             return;
         }
 
-        Debug.Log("Уровень пройден!");
+        if (LevelManager.Instance != null)
+        {
+            LevelManager.Instance.CompleteLevel();
+        }
+
 
         PlayerController player = other.GetComponent<PlayerController>();
         if (player != null)

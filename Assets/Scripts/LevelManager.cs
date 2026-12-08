@@ -1,0 +1,52 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using TMPro;
+
+public class LevelManager : MonoBehaviour
+{
+    public static LevelManager Instance { get; private set; }
+
+    [SerializeField] private int levelNumber = 0;
+    [SerializeField] private GameObject winPanel;
+    [SerializeField] private TMP_Text timeText;
+
+    private float elapsed;
+    private bool finished;
+
+    private void Awake()
+    {
+        Instance = this;
+        if (winPanel != null) winPanel.SetActive(false);
+    }
+
+    private void Update()
+    {
+        if (!finished) elapsed += Time.deltaTime;
+    }
+
+    public void CompleteLevel()
+    {
+        if (finished) return;
+        finished = true;
+
+        if (timeText != null)
+            timeText.text = "Время: " + elapsed.ToString("F1") + " с";
+        if (winPanel != null)
+            winPanel.SetActive(true);
+    }
+
+    public void NextLevel()
+    {
+        string nextName = "Level_" + (levelNumber + 1);
+
+        if (Application.CanStreamedLevelBeLoaded(nextName))
+            SceneManager.LoadScene(nextName);
+        else
+            Debug.Log("Следующего уровня пока нет");
+    }
+
+    public void Restart()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}
