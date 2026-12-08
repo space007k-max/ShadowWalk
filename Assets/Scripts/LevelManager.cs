@@ -29,8 +29,22 @@ public class LevelManager : MonoBehaviour
         if (finished) return;
         finished = true;
 
+        bool newRecord = SaveSystem.TrySetBestTime(levelNumber, elapsed);
+        float best = SaveSystem.GetBestTime(levelNumber);
+
+        if (levelNumber == 0) SaveSystem.TutorialDone = true;
+
+        string nextName = "Level_" + (levelNumber + 1);
+        if (Application.CanStreamedLevelBeLoaded(nextName))
+            SaveSystem.LastLevel = Mathf.Max(SaveSystem.LastLevel, levelNumber + 1);
+
         if (timeText != null)
-            timeText.text = "Время: " + elapsed.ToString("F1") + " с";
+            timeText.text = "Время: " + elapsed.ToString("F1") + " с\n"
+                          + "Рекорд: " + best.ToString("F1") + " с"
+                          + (newRecord ? " (новый!)" : "");
+        else
+            Debug.LogWarning("LevelManager: поле Time Text не заполнено");
+
         if (winPanel != null)
             winPanel.SetActive(true);
     }

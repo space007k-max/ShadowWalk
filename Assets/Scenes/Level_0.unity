@@ -1663,7 +1663,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
   levelNumber: 0
   winPanel: {fileID: 1707632699}
-  timeText: {fileID: 0}
+  timeText: {fileID: 695750577}
 --- !u!4 &1059902378
 Transform:
   m_ObjectHideFlags: 0
