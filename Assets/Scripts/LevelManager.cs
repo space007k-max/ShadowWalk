@@ -56,7 +56,12 @@ public class LevelManager : MonoBehaviour
         if (Application.CanStreamedLevelBeLoaded(nextName))
             SceneManager.LoadScene(nextName);
         else
-            Debug.Log("Следующего уровня пока нет");
+            ToMenu();
+    }
+
+    public void ToMenu()
+    {
+        SceneManager.LoadScene("MainMenu");
     }
 
     public void Restart()
