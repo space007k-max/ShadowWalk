@@ -23,6 +23,7 @@ public class ShadowMeter : MonoBehaviour
     public void AddExposure(float amount)
     {
         if (isDead) return;
+        if (LevelManager.Instance != null && LevelManager.Instance.IsFinished) return;
 
         litThisFrame = true;
         exposure = Mathf.Clamp01(exposure + amount);

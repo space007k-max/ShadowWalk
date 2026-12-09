@@ -10,10 +10,23 @@ public class MainMenu : MonoBehaviour
     [SerializeField] private GameObject mainPanel;
     [SerializeField] private GameObject levelsPanel;
     [SerializeField] private GameObject settingsPanel;
+    [SerializeField] private GameObject confirmPanel;   // окно «Точно сбросить?»
     [SerializeField] private Button[] levelButtons;
     [SerializeField] private Slider volumeSlider;
 
     private void Start()
+    {
+        RefreshButtons();
+
+        AudioListener.volume = SaveSystem.Volume;
+        if (volumeSlider != null)
+            volumeSlider.SetValueWithoutNotify(SaveSystem.Volume);
+
+        CloseResetConfirm();
+        ShowMain();
+    }
+
+    private void RefreshButtons()
     {
         bool hasProgress = SaveSystem.TutorialDone;
 
@@ -23,18 +36,16 @@ public class MainMenu : MonoBehaviour
             levelsButton.SetActive(hasProgress);
 
         for (int i = 0; i < levelButtons.Length; i++)
-            levelButtons[i].interactable = i <= SaveSystem.LastLevel;
-
-        AudioListener.volume = SaveSystem.Volume;
-        if (volumeSlider != null)
-            volumeSlider.SetValueWithoutNotify(SaveSystem.Volume);
-
-        ShowMain();
+            if (levelButtons[i] != null)
+                levelButtons[i].interactable = i <= SaveSystem.LastLevel;
     }
 
     public void Play()
     {
-        OpenLevel(SaveSystem.TutorialDone ? SaveSystem.LastLevel : 0);
+        int level = SaveSystem.TutorialDone ? SaveSystem.LastLevel : 0;
+        while (level > 0 && !Application.CanStreamedLevelBeLoaded("Level_" + level))
+            level--;
+        OpenLevel(level);
     }
 
     public void OpenLevel(int level)
@@ -53,9 +64,27 @@ public class MainMenu : MonoBehaviour
 
     private void SetPanels(bool main, bool levels, bool settings)
     {
-        mainPanel.SetActive(main);
-        levelsPanel.SetActive(levels);
-        settingsPanel.SetActive(settings);
+        if (mainPanel != null) mainPanel.SetActive(main);
+        if (levelsPanel != null) levelsPanel.SetActive(levels);
+        if (settingsPanel != null) settingsPanel.SetActive(settings);
+    }
+
+    public void OpenResetConfirm()
+    {
+        if (confirmPanel != null) confirmPanel.SetActive(true);
+    }
+
+    public void CloseResetConfirm()
+    {
+        if (confirmPanel != null) confirmPanel.SetActive(false);
+    }
+
+    public void ConfirmReset()
+    {
+        SaveSystem.ResetAll();
+        RefreshButtons();
+        CloseResetConfirm();
+        ShowMain();
     }
 
     public void OnVolumeChanged(float value)

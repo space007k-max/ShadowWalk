@@ -21,7 +21,7 @@ public class Goal : MonoBehaviour
             player.enabled = false;
         }
 
-        Rigidbody rb = other.GetComponent<Rigidbody>();
+        Rigidbody2D rb = other.GetComponent<Rigidbody2D>();
         if (rb != null)
         {
             rb.linearVelocity = Vector3.zero;

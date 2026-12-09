@@ -12,6 +12,7 @@ public class LevelManager : MonoBehaviour
 
     private float elapsed;
     private bool finished;
+    public bool IsFinished => finished;
 
     private void Awake()
     {

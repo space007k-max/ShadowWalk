@@ -51,4 +51,13 @@ public static class SaveSystem
         PlayerPrefs.Save();
         return true;
     }
+
+    public static void ResetAll(int maxLevels = 20)
+    {
+        PlayerPrefs.DeleteKey(LastLevelKey);
+        PlayerPrefs.DeleteKey(TutorialDoneKey);
+        for (int i = 0; i < maxLevels; i++)
+            PlayerPrefs.DeleteKey(BestTimePrefix + i);
+        PlayerPrefs.Save();
+    }
 }
