@@ -9,6 +9,8 @@ public class LightSource : MonoBehaviour
     [SerializeField] private bool lethal = false;
     [SerializeField] private float damagePerSecond = 0.4f;
     [SerializeField] private Color normalColor = Color.white;
+    [SerializeField] private float lethalDelay = 0.3f;
+    private float litTime;
 
     private Transform player;
     private ShadowMeter meter;
@@ -67,9 +69,17 @@ public class LightSource : MonoBehaviour
         Debug.DrawLine(transform.position, player.position,
                        lit ? Color.red : Color.green);
 
-        if (!lit || meter == null) return;
+        if (!lit || meter == null)
+        {
+            litTime = 0f;
+            return;
+        }
 
-        if (lethal) meter.Die();
+        if (lethal)
+        {
+            litTime += Time.deltaTime;
+            if (litTime >= lethalDelay) meter.Die();
+        }
         else meter.AddExposure(damagePerSecond * Time.deltaTime);
     }
 

@@ -5,8 +5,9 @@ public class ShadowMeter : MonoBehaviour
 {
     [SerializeField] private float recoveryRate = 0.25f;
     [SerializeField] private Color dangerColor = Color.red;
+    [SerializeField] private Renderer body;   // сюда перетащить Model
 
-    private SpriteRenderer sprite;
+    private Material bodyMaterial;
     private Color baseColor;
     private float exposure;
     private bool litThisFrame;
@@ -14,16 +15,22 @@ public class ShadowMeter : MonoBehaviour
 
     public float Exposure => exposure;
 
+    private bool LevelFinished =>
+        LevelManager.Instance != null && LevelManager.Instance.IsFinished;
+
     private void Awake()
     {
-        sprite = GetComponent<SpriteRenderer>();
-        if (sprite != null) baseColor = sprite.color;
+        if (body != null)
+        {
+            bodyMaterial = body.material;
+            baseColor = bodyMaterial.color;
+        }
+        else Debug.LogWarning("ShadowMeter: поле Body не заполнено");
     }
 
     public void AddExposure(float amount)
     {
-        if (isDead) return;
-        if (LevelManager.Instance != null && LevelManager.Instance.IsFinished) return;
+        if (isDead || LevelFinished) return;
 
         litThisFrame = true;
         exposure = Mathf.Clamp01(exposure + amount);
@@ -33,7 +40,7 @@ public class ShadowMeter : MonoBehaviour
 
     public void Die()
     {
-        if (isDead) return;
+        if (isDead || LevelFinished) return;
 
         isDead = true;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -46,8 +53,7 @@ public class ShadowMeter : MonoBehaviour
 
         litThisFrame = false;
 
-        if (sprite != null)
-            sprite.color = Color.Lerp(baseColor, dangerColor, exposure);
+        if (bodyMaterial != null)
+            bodyMaterial.color = Color.Lerp(baseColor, dangerColor, exposure);
     }
 }
-

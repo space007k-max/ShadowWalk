@@ -18,7 +18,7 @@ public class LightRotator : MonoBehaviour
     {
         if (swing)
         {
-            float offset = Mathf.Sin(Time.time * swingSpeed) * swingAngle;
+            float offset = Mathf.Sin(Time.timeSinceLevelLoad * swingSpeed) * swingAngle;
             transform.rotation = Quaternion.Euler(0f, 0f, startZ + offset);
         }
         else
