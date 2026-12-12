@@ -8,12 +8,20 @@ public class LightSource : MonoBehaviour
     [SerializeField] private LayerMask obstacleMask;
     [SerializeField] private bool lethal = false;
     [SerializeField] private float damagePerSecond = 0.4f;
-    [SerializeField] private Color normalColor = Color.white;
     [SerializeField] private float lethalDelay = 0.3f;
-    private float litTime;
+    [SerializeField] private Color normalColor = Color.white;
+
+    [Header("«вук тревоги")]
+    [SerializeField] private AudioClip alertClip;
+    [SerializeField] private float alertCooldown = 2f;
+
+    public bool IsAlert { get; private set; }
 
     private Transform player;
     private ShadowMeter meter;
+    private float litTime;
+    private bool wasLit;
+    private float lastAlertTime = -999f;
 
     private void Start()
     {
@@ -44,17 +52,19 @@ public class LightSource : MonoBehaviour
         light2D.color = lethal ? Color.red : normalColor;
     }
 
-    public bool CanSeePlayer()
+    // Ѕонусы нужны патрульному свету, чтобы замечать игрока чуть раньше,
+    // чем тот попадЄт в видимый конус. Ѕез параметров работает как обычно.
+    public bool CanSeePlayer(float angleBonus = 0f, float radiusBonus = 0f)
     {
         if (player == null) return false;
 
         Vector2 toPlayer = player.position - transform.position;
         float distance = toPlayer.magnitude;
 
-        if (distance > radius) return false;
+        if (distance > radius + radiusBonus) return false;
 
         float angleToPlayer = Vector2.Angle(transform.up, toPlayer);
-        if (angleToPlayer > angle / 2f) return false;
+        if (angleToPlayer > (angle + angleBonus) / 2f) return false;
 
         RaycastHit2D hit = Physics2D.Raycast(
             transform.position, toPlayer.normalized, distance, obstacleMask);
@@ -66,8 +76,18 @@ public class LightSource : MonoBehaviour
         if (player == null) return;
 
         bool lit = CanSeePlayer();
+        IsAlert = lit;
         Debug.DrawLine(transform.position, player.position,
                        lit ? Color.red : Color.green);
+
+        // писк только в момент, когда лампа увидела игрока
+        if (lit && !wasLit && Time.time - lastAlertTime >= alertCooldown)
+        {
+            lastAlertTime = Time.time;
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlaySfx(alertClip);
+        }
+        wasLit = lit;
 
         if (!lit || meter == null)
         {
@@ -77,6 +97,7 @@ public class LightSource : MonoBehaviour
 
         if (lethal)
         {
+            meter.MarkLit();
             litTime += Time.deltaTime;
             if (litTime >= lethalDelay) meter.Die();
         }
